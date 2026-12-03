@@ -64,7 +64,7 @@ message OrderedKey {
 message LockInfo {
   LockType type = 1;                         // Lock retention type
   optional uint32 lockedBy = 2;              // ID of the client holding the lock
-  optional uint64 lockedTill = 3;            // Lock expiration Unix Timestamp (in ms)
+  optional uint64 lockedTill = 3;            // Lock expiration Unix Timestamp (in seconds)
 }
 
 enum ValueType{
@@ -356,21 +356,26 @@ enum ReplicationCommandType {
 }
 
 message BatchCommand {
-  optional LockRequest lock_request = 1;
-  optional UnLockRequest un_lock_request = 2;
-  optional TtlRequest ttl_request = 3;
-  optional UpdateRequest update_request = 4;
-  optional CreateRequest create_request = 5;
-  optional GetRequest get_request = 6;
-  optional CreateContainerRequest create_container_request = 7;
-  optional KeyPositionRequest key_position_request = 9;
-  optional KeyRangeRequest key_range_request = 10;
-  optional AddToRequest add_to_list_request = 11;
-  optional AddToValRequest add_to_pos_by_val = 14;
-  optional RemoveFromContainerRequest remove_from_container_by_key_value = 15;
-  optional ContainerGetRequest remove_from_container_by_key = 16;
-  optional UpdateContainerRequest update_in_container_by_key = 17;
-  optional AtomicCas compare_and_set = 18;
+  oneof payload{
+    LockRequest lock_request = 1;
+    UnLockRequest un_lock_request = 2;
+    TtlRequest ttl_request = 3;
+    UpdateRequest update_request = 4;
+    CreateRequest create_request = 5;
+    GetRequest get_request = 6;
+    CreateContainerRequest create_container_request = 7;
+    KeyPositionRequest key_position_request = 9;
+    KeyRangeRequest key_range_request = 10;
+    AddToRequest add_to_list_request = 11;
+    AddToValRequest add_to_pos_by_val = 14;
+    RemoveFromContainerRequest remove_from_container_by_key_value = 15;
+    ContainerGetRequest remove_from_container_by_key = 16;
+    UpdateContainerRequest update_in_container_by_key = 17;
+    AtomicCas compare_and_set = 18;
+  }
+  uint64 version=19;
+  uint64 timestamp=20;
+  optional  bool restore = 21; //specified if it is full restoration of element. Applicable for create operations only.
 }
 
 message BatchSingleMessage {
@@ -381,39 +386,15 @@ message BatchSingleMessage {
 message BatchMessage {
   repeated BatchSingleMessage batch_single_messages = 1;
 }
+message RepResponse{
+  bool status = 1;
+  repeated uint32 error_indexes = 2;
+}
 
 // Internal gRPC data replication service between cluster nodes.
 service DataReplicationService {
-  rpc batchMessage(BatchMessage) returns (BoolResponse) {}
-  rpc lockObject(LockRequest) returns (BoolResponse) {}
-  rpc unlockObject(UnLockRequest) returns (BoolResponse) {}
-  rpc setTtl(TtlRequest) returns (BoolResponse) {}
-  rpc updateValue(UpdateRequest) returns (BoolResponse) {}
-  rpc createKeyValue(CreateRequest) returns (BoolResponse) {}
-  rpc remove(GetRequest) returns (BoolResponse) {}
-
-  rpc createContainer(CreateContainerRequest) returns (BoolResponse) {}
-  rpc updateValueInContainer(UpdateContainerRequest) returns (BoolResponse) {}
-
-  rpc removeTail(GetRequest) returns (BoolResponse) {}
-  rpc removeHead(GetRequest) returns (BoolResponse) {}
-  rpc removeElementAtPosition(KeyPositionRequest) returns (BoolResponse) {}
-  rpc removeFromContainerByKeyValue(RemoveFromContainerRequest) returns (BoolResponse) {}
-  rpc removeInContainer(ContainerGetRequest) returns (BoolResponse) {}
-
-  rpc addElementToTail(AddToRequest) returns (BoolResponse) {}
-  rpc addElementToHead(AddToRequest) returns (BoolResponse) {}
-  rpc addElement(AddToRequest) returns (BoolResponse) {}
-  rpc addElementToPositionByValue(AddToValRequest) returns (BoolResponse) {}
-
-  rpc atomicExchange(CreateRequest) returns (BoolResponse) {}
-  rpc atomicAdd(CreateRequest) returns (BoolResponse) {}
-  rpc atomicSub(CreateRequest) returns (BoolResponse) {}
-  rpc atomicOr(CreateRequest) returns (BoolResponse) {}
-  rpc atomicAnd(CreateRequest) returns (BoolResponse) {}
-  rpc atomicXor(CreateRequest) returns (BoolResponse) {}
-
-  rpc atomicCompareAndSet(AtomicCas) returns (BoolResponse) {}
+  rpc batchMessage(BatchMessage) returns (RepResponse) {}
+  rpc singleMessage(BatchSingleMessage) returns (RepResponse) {}
 }
 
 // ============================================================================
