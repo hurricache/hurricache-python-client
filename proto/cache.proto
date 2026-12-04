@@ -457,7 +457,7 @@ service HurriCacheGrpcService {
 
   // --------------------------------------------------------------------------
   // Range Reads
-  // Supported targets: VECTOR, LIST, ORDERED_MAP, ORDERED_SET
+  // Supported targets: VECTOR, LIST, QUEUE, ORDERED_MAP, ORDERED_SET
   // --------------------------------------------------------------------------
   rpc getElementsInRange(KeyPositionRequest) returns (stream BatchValueResponse) {}
   rpc getAndDeleteElementsInRange(KeyPositionRequest) returns (stream BatchValueResponse) {}

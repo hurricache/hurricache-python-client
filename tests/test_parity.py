@@ -159,6 +159,8 @@ def operation_arguments(name):
         kwargs["pos"] = b"pivot" if "by_value" in name else 7
     if "end" in params:
         kwargs["end"] = 9
+    if "count" in params:
+        kwargs["count"] = 2
     return kwargs
 
 

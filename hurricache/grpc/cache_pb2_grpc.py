@@ -468,7 +468,7 @@ class HurriCacheGrpcServiceServicer:
     def getElementsInRange(self, request, context):
         """--------------------------------------------------------------------------
         Range Reads
-        Supported targets: VECTOR, LIST, ORDERED_MAP, ORDERED_SET
+        Supported targets: VECTOR, LIST, QUEUE, ORDERED_MAP, ORDERED_SET
         --------------------------------------------------------------------------
         """
         context.set_code(grpc.StatusCode.UNIMPLEMENTED)

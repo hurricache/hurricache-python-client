@@ -362,6 +362,39 @@ for _shape, _type in [("list", pb.LIST), ("vector", pb.VECTOR)]:
     _range("get_and_delete_" + _shape + "_elements_in_range", _type, True)
 
 
+def _queue_range_call(self, key, hint, pos, end, reverse, client_id, destructive=False):
+    request = pb.KeyPositionRequest(key=self._key(key, hint, client_id), type=pb.QUEUE, reverse=reverse)
+    if pos:
+        request.pos = _unsigned(pos)
+    if end is not None and end >= 0:
+        # В отличие от list/vector (неположительный end опускается), для очереди end=0 —
+        # валидная граница «только голова»; «до хвоста» — end < 0 или None.
+        request.end = _unsigned(end)
+    return Call("getAndDeleteElementsInRange" if destructive else "getElementsInRange",
+                request, kind="stream", shape="list")
+
+
+def _queue_range(name, destructive):
+    def method(self, key, hint=None, pos=0, end=-1, reverse=False, client_id=None, **kwargs):
+        return _queue_range_call(self, key, hint, pos, end, reverse, client_id, destructive)
+    method.__name__ = name
+    api(write=destructive)(method)
+
+
+_queue_range("get_queue_elements_in_range", False)
+_queue_range("get_and_delete_queue_elements_in_range", True)
+
+
+@api(write=True)
+def pop_queue_head(self, key, count, hint=None, client_id=None, **kwargs):
+    """Atomically pops up to count oldest queue elements in FIFO order."""
+    if isinstance(count, bool) or not isinstance(count, int):
+        raise TypeError("count must be an integer, excluding bool")
+    if count < 1:
+        raise ValueError("count must be positive")
+    return _queue_range_call(self, key, hint, 0, count - 1, False, client_id, True)
+
+
 def _in_container(name, rpc, decoder=decode_response, *, write=False):
     def method(self, key, hint=None, element_key=b"", client_id=None, **kwargs):
         return Call(rpc, _entry(self, key, hint, element_key, client_id), decoder)

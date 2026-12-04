@@ -253,7 +253,7 @@ class HurriCacheSmartClient(Defaults):
                         credentials=self._credentials,
                         compression=getattr(self, "_compression", None),
                     )
-                    endpoint._tls_options = self._tls_options
+                    endpoint._tls_options = getattr(self, "_tls_options", [])
                     endpoint._continuation_router = lambda h: _route_for_hash(self._clients, self._topology, h)
                     self._clients[target] = endpoint
             self._topology = topology
@@ -511,7 +511,7 @@ class AsyncHurriCacheSmartClient(Defaults):
                     credentials=self._credentials,
                     compression=getattr(self, "_compression", None),
                 )
-                endpoint._tls_options = self._tls_options
+                endpoint._tls_options = getattr(self, "_tls_options", [])
                 endpoint._continuation_router = lambda h: _route_for_hash(self._clients, self._topology, h)
                 self._clients[target] = endpoint
         self._topology = topology

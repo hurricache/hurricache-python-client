@@ -16,7 +16,7 @@ pytest_plugins = ["test_parity"]
 CONFIGURED = frozenset("""
 get contains_key remove get_size peek_head peek_tail get_ttl create replace
 get_at get_in_container contains_in_container get_container get_list get_vector
-get_queue get_set get_map get_ordered_map get_ordered_set get_range
+get_queue get_queue_elements_in_range get_set get_map get_ordered_map get_ordered_set get_range
 get_element_in_range_ordered_set get_element_in_range_ordered_map
 get_element_with_weight get_and_remove_element_with_weight
 create_key_value get_value update_value update_key_value exist_key
